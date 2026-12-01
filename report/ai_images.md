@@ -1,7 +1,50 @@
 # Ảnh sinh bằng AI
 
-- Model / công cụ:
-- Prompt (ghi các prompt đã dùng):
-- Số ảnh sinh ra:            Số ảnh giữ lại:
-- Lỗi thường gặp ở ảnh AI:
-- So với ảnh CARLA, ảnh AI hơn gì và kém gì:
+- **Model / công cụ:** `SG161222/RealVisXL_V4.0` (fine-tune photorealistic của SDXL 1.0, giấy phép `CreativeML OpenRAIL++-M`), chạy trên Google Colab (T4 GPU) bằng thư viện `diffusers` (`DPMSolverMultistepScheduler` + `use_karras_sigmas=True`, `25 steps`, `guidance_scale=6.0`, sinh gốc `1024×576` rồi resize LANCZOS về `960×540` khớp kích thước ảnh CARLA).
+- **Prompt (ghi các prompt đã dùng):**
+  - *Negative prompt dùng chung cho cả 5 nhóm:* `cartoon, anime, 3d render, cgi, painting, illustration, watermark, text overlay, timestamp, date stamp, deformed body, extra limbs, distorted face, distorted car, merged vehicles, blurry, low quality, aerial view, top-down view, fish-eye distortion`
+  - **G1 — Trẻ em xuất hiện từ sau xe buýt đang đỗ** *(giữ 4/7 ảnh: `g1_01.png`–`g1_04.png`)*:
+    - `realistic car dashcam photo from windshield, wide-angle lens, Vietnamese residential street in daytime, a young school child with backpack stepping out onto the road from behind a parked blue city bus, clear sharp subjects, natural overcast lighting`
+    - `realistic car dashcam photo, Vietnamese urban neighborhood street, a small child stepping out from behind a parked white and green bus on the right side, a parked sedan ahead, realistic street trees and Vietnamese houses, daytime`
+    - `realistic car dashcam view, Vietnamese residential road, child partially hidden stepping out from behind the front of a parked yellow bus, one pedestrian on sidewalk, realistic lighting, daytime`
+    - `realistic car dashcam photo, Vietnamese city street near a school zone, a boy stepping out from behind a parked passenger bus, parked car on opposite side, overcast afternoon`
+    - *(3 prompt khác sinh ra `g1_04`, `g1_06`, `g1_07` thô nhưng bị loại vì model bỏ sót đối tượng trẻ em).*
+  - **G2 — Đêm mưa, người băng qua đường** *(giữ 5/7 ảnh: `g2_01.png`–`g2_05.png`)*:
+    - `realistic car dashcam photo at night, Hanoi street in heavy rain, rain streaks illuminated by headlights, pedestrian wearing raincoat crossing the road, strong wet asphalt reflections, cars and city bus ahead`
+    - `realistic car dashcam view at night, rainy Hanoi avenue, pedestrian stepping across a wet crosswalk in front of a bus, wet road mirror reflections, warm streetlights and Vietnamese shop signs`
+    - `realistic car dashcam photo at night, heavy rain on a Vietnamese urban street, a person crossing the road between a city bus and a sedan, wet road reflections, moody realistic night lighting`
+    - `realistic car dashcam photo at night, Ho Chi Minh City street in pouring rain, pedestrian walking across wet asphalt, headlights of cars and a bus illuminating the rain, authentic dashcam look`
+    - `realistic car dashcam view at night, rainy Vietnamese intersection, pedestrian crossing under streetlights, wet pavement reflections, white car and dark bus waiting ahead`
+  - **G3 — Ngõ hẹp ban ngày, nhiều người và xe đỗ** *(giữ 5/7 ảnh: `g3_01.png`–`g3_05.png`)*:
+    - `realistic car dashcam photo, narrow Vietnamese residential alley in daytime, two cars parked tightly along the left side, three pedestrians walking along the lane, narrow Vietnamese houses and overhead wires`
+    - `realistic car dashcam photo, tight Vietnamese neighborhood lane in daytime, parked cars along both sides, four pedestrians walking carefully past the parked cars, realistic concrete walls and shopfronts`
+    - `realistic car dashcam photo, narrow Vietnamese street alley in morning light, a parked hatchback and a small delivery van, pedestrians carrying bags walking on the road, authentic Vietnamese houses`
+    - `realistic car dashcam view, narrow alley in Ho Chi Minh City, daytime, parked SUV on the right, two pedestrians and a person riding a scooter ahead, clear distinct subjects`
+    - `realistic car dashcam photo, narrow Vietnamese neighborhood street, daytime, parked cars lining the curb, three people walking and a cyclist moving ahead, authentic Vietnamese street`
+  - **G4 — Sương mù hoặc ngược sáng** *(giữ 6/7 ảnh: `g4_01.png`–`g4_06.png`, gồm 3 ảnh sương mù + 3 ảnh ngược sáng)*:
+    - `realistic car dashcam photo, Vietnamese highway in dense morning fog, low visibility mist, a city bus and two cars visible ahead with glowing taillights, one pedestrian standing on the roadside`
+    - `realistic car dashcam photo, Vietnamese suburban road in thick white fog, hazy silhouette of a bus and sedan ahead, a person walking along the shoulder of the road, muted overcast tones`
+    - `realistic car dashcam photo, Vietnamese provincial road in dense fog at dawn, white van and city bus ahead in the mist, person crossing near the roadside, realistic foggy atmosphere`
+    - `realistic car dashcam photo, Vietnamese city road with strong low sun backlighting and lens glare, bright golden sunset directly ahead, silhouettes of a bus, two cars and a pedestrian crossing`
+    - `realistic car dashcam photo, Vietnamese boulevard facing harsh bright sunrise glare, strong backlighting with road haze, bus and cars driving ahead, pedestrian walking on roadside`
+    - `realistic car dashcam view, Vietnamese urban road with intense afternoon sun glare on windshield, backlit city bus and sedans ahead, pedestrian stepping off the curb, realistic exposure`
+  - **G5 — Giờ tan tầm đông đúc** *(giữ 4/7 ảnh: `g5_01.png`–`g5_04.png`)*:
+    - `realistic car dashcam photo, busy Vietnamese city street at rush hour, two city buses, four cars, several pedestrians crossing and motorbike riders in foreground and midground, clear distinct subjects, late afternoon`
+    - `realistic car dashcam photo, busy Vietnamese urban avenue at rush hour, passenger bus in right lane, cars in left lane, pedestrians crossing ahead, realistic traffic density with clear subjects`
+    - `realistic car dashcam photo, crowded Vietnamese street near a major intersection at rush hour, city bus, white van, several cars and motorbike riders, pedestrians on sidewalk, overcast afternoon`
+    - `realistic car dashcam photo, bustling Hanoi street at rush hour, city bus stopping near curb, cars queueing in adjacent lane, pedestrians walking and motorbike riders passing, realistic daylight`
+- **Số ảnh sinh ra:** 35 (7 ảnh/nhóm × 5 nhóm) · **Số ảnh giữ lại:** 24 (`G1`: 4, `G2`: 5, `G3`: 5, `G4`: 6, `G5`: 4; đã loại 11 ảnh lỗi/không đạt).
+- **Lỗi thường gặp ở ảnh AI:**
+  - **Bỏ sót chủ thể phụ trong prompt nhiều ràng buộc:** Ở nhóm `G1`, 3/7 ảnh thô (`g1_04`, `g1_06`, `g1_07`) sinh ra xe buýt và đường phố Việt Nam rất thật nhưng hoàn toàn bỏ quên chi tiết `child` (trẻ em).
+  - **Sai góc nhìn camera (góc trên cao thay vì dashcam):** Ở nhóm `G5` (cảnh đường phố đông đúc), 3/7 ảnh thô (`g5_02`, `g5_03`, `g5_06`) bị lệch sang góc chụp từ cầu vượt/camera giao thông trên cao dù đã ghi `dashcam` và đưa `aerial view` vào negative prompt.
+  - **Biến dạng và ghép lỗi phương tiện:** Một số ảnh thô có hiện tượng lai ghép xe phi thực tế như đầu xe tay ga dính vào thân xe van trắng (`g3_02` thô — đã loại), hoặc xe máy có hai đèn pha lớn giống xe 3 bánh (`g2_07` thô — đã loại).
+  - **Chữ viết, biển số và bảng hiệu vô nghĩa:** Biển số xe, màn hình LED tuyến xe buýt và biển quảng cáo cửa hàng trên hầu hết ảnh AI đều là ký tự méo mó, không đọc được; các đối tượng nhỏ ở xa (người đi bộ đứng vỉa hè) đôi khi bị nhòe chi tiết tay chân.
+- **So với ảnh CARLA, ảnh AI hơn gì và kém gì:**
+  - **Ảnh AI hơn CARLA:**
+    - **Độ chân thực thị giác & bối cảnh địa phương vượt trội:** Tái hiện rất tự nhiên nhà ống, dây điện chằng chịt, xe máy, xe buýt nhiều kiểu dáng và ánh sáng đời thực tại Việt Nam — điều mà bản đồ Town03 kiểu Âu–Mỹ trong CARLA không có.
+    - **Hiệu ứng thời tiết & ánh sáng khắc nghiệt chân thực hơn hẳn:** Vệt mưa rơi dưới đèn pha, phản chiếu mặt đường ướt ban đêm (`G2`), sương mù dày làm mờ đối tượng và ngược sáng chói mặt trời (`G4`) đều rất sát ảnh dashcam thật (khắc phục điểm yếu lớn nhất của lô CARLA S-01).
+    - **Đa dạng chủ thể và bố cục nhanh, chi phí thấp:** Không bị lặp 1 model người đi bộ hay 1 chiếc xe buýt Fuso Rosa duy nhất; sinh được trẻ em, người cầm ô/mặc áo mưa, người đi xe máy, ngõ hẹp và giờ tan tầm chỉ bằng đổi prompt.
+  - **Ảnh AI kém CARLA:**
+    - **Không có nhãn tự động (ground-truth):** Ảnh AI bắt buộc phải lọc thủ công và tự gán nhãn tay (`boxes.xml`) rất tốn công, không có sẵn instance/semantic segmentation mask, `visibility`, depth hay tọa độ 3D chính xác từng pixel như CARLA.
+    - **Khó kiểm soát chính xác hình học, vị trí và vật lý:** Không thể ấn định chính xác khoảng cách 10–12 m, góc camera `pitch −5°`, hay mức độ che khuất `visibility` cố định; tỷ lệ ảnh phải loại bỏ cao (11/35 ảnh ≈ 31% do sai góc nhìn, thiếu chủ thể hoặc biến dạng xe).
+    - **Không tạo được chuỗi thời gian nhất quán (video/multi-frame):** Mỗi ảnh AI sinh độc lập nên khó dùng để huấn luyện các bài toán theo dõi đối tượng (tracking) hoặc dự đoán quỹ đạo như dữ liệu mô phỏng CARLA.
